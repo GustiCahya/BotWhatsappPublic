@@ -1,0 +1,11 @@
+{
+    admin off
+}
+
+webhook.example.com {
+    reverse_proxy hotel-bot:3003
+}
+
+wa.example.com {
+    reverse_proxy gowa:3000
+}

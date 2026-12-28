@@ -1,0 +1,25 @@
+services:
+  klinik-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: klinik-bot
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:3002:3002"
+    env_file:
+      - .env
+    environment:
+      - PORT=3002
+      - HOST=0.0.0.0
+      - OPENWA_API_URL=http://openwa:2785
+      - OPENWA_SESSION_ID=default
+      - SQLITE_DB_PATH=/app/data/bot.db
+    volumes:
+      - ./data:/app/data
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    external: true

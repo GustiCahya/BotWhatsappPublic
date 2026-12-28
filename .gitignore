@@ -1,0 +1,20 @@
+# Logs & data
+node_modules
+dist
+data
+*.db
+*.db-journal
+openwa-data/
+gowa-storages/
+gowa-statics/
+caddy-data/
+caddy-config/
+
+# Environment files
+.env
+.env.local
+*.local
+
+# OS Files
+.DS_Store
+Thumbs.db

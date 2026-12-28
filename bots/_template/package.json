@@ -1,0 +1,27 @@
+{
+  "name": "bot-business2",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lightweight WhatsApp AI Assistant boilerplate with SQLite Dual-Memory (Session + Long-term Memory) and OpenWA Integration",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "fastify": "^4.28.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.5.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

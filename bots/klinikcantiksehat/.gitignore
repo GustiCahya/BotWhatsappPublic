@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+!data/google-service-account.json.example
+google-service-account.json
+*.db
+*.db-journal
+.env
+.DS_Store
+npm-debug.log*

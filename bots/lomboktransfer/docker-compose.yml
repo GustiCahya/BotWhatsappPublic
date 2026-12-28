@@ -1,0 +1,43 @@
+services:
+  openwa:
+    image: rmyndharis/openwa:latest
+    container_name: openwa-gateway
+    restart: unless-stopped
+    stop_grace_period: 75s
+    ports:
+      - "0.0.0.0:2785:2785"
+    volumes:
+      - ./openwa-data:/app/data
+    environment:
+      - PORT=2785
+      - BIND_HOST=0.0.0.0
+      - SERVE_DASHBOARD=true
+      - API_MASTER_KEY=your_master_key_here
+      - SSRF_ALLOWED_HOSTS=bot,localhost,127.0.0.1
+    networks:
+      - bot-network
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lomboktransfer-bot
+    restart: unless-stopped
+    depends_on:
+      - openwa
+    ports:
+      - "0.0.0.0:3001:3001"
+    env_file:
+      - .env
+    environment:
+      - PORT=3001
+      - HOST=0.0.0.0
+      - OPENWA_API_URL=http://openwa:2785
+      - OPENWA_API_KEY=your_master_key_here
+      - OPENWA_SESSION_ID=default
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    driver: bridge

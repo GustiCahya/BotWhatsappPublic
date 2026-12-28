@@ -1,0 +1,154 @@
+services:
+  # ============================================================
+  # 1. SHARED GOWA GATEWAY (go-whatsapp-web-multidevice)
+  # ============================================================
+  gowa:
+    image: aldinokemal2104/go-whatsapp-web-multidevice:latest
+    container_name: gowa-gateway
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:3000:3000"
+    volumes:
+      - ./gowa-storages:/app/storages
+      - ./gowa-statics:/app/statics
+    environment:
+      - APP_PORT=3000
+      - APP_BASIC_AUTH=${GOWA_BASIC_AUTH:-admin:change_me}
+      - APP_OS=Chrome
+      - APP_DEBUG=false
+      - WHATSAPP_WEBHOOK=http://hotel-bot:3003/webhook
+      - WHATSAPP_WEBHOOK_SECRET=${GOWA_WEBHOOK_SECRET:-}
+      - WHATSAPP_WEBHOOK_EVENTS=message
+      - WHATSAPP_WEBHOOK_INCLUDE_OUTGOING=true
+      - WHATSAPP_AUTO_DOWNLOAD_MEDIA=false
+    networks:
+      - bot-network
+
+  # ============================================================
+  # 2. BOT 1: LOMBOK TRANSFER (DISABLED - Nonaktif untuk hemat RAM)
+  # ============================================================
+  bot-lomboktransfer:
+    profiles:
+      - disabled
+    build:
+      context: ./bots/lomboktransfer
+      dockerfile: Dockerfile
+    container_name: lomboktransfer-bot
+    restart: unless-stopped
+    depends_on:
+      - gowa
+    ports:
+      - "0.0.0.0:3001:3001"
+    env_file:
+      - ./bots/lomboktransfer/.env
+    environment:
+      - PORT=3001
+      - HOST=0.0.0.0
+      - GOWA_API_URL=http://gowa:3000
+      - GOWA_BASIC_AUTH=${GOWA_BASIC_AUTH:-admin:change_me}
+      - DEMO_MODE=${DEMO_MODE:-true}
+      - ADMIN_WA_NUMBER=${ADMIN_WA_NUMBER:-6281234567890}
+      - DEBOUNCE_MS=${DEBOUNCE_MS:-750}
+      - SQLITE_DB_PATH=/app/data/bot.db
+    volumes:
+      - ./bots/lomboktransfer/data:/app/data
+    networks:
+      bot-network:
+        aliases:
+          - bot-lomboktransfer
+          - lomboktransfer-bot
+
+  # ============================================================
+  # 3. BOT 2: KLINIK CANTIK SEHAT (DISABLED - Digantikan Hotel & Villa)
+  # ============================================================
+  bot-klinikcantiksehat:
+    profiles:
+      - disabled
+    build:
+      context: ./bots/klinikcantiksehat
+      dockerfile: Dockerfile
+    container_name: klinik-bot
+    restart: unless-stopped
+    depends_on:
+      - gowa
+    ports:
+      - "0.0.0.0:3002:3002"
+    env_file:
+      - ./bots/klinikcantiksehat/.env
+    environment:
+      - PORT=3002
+      - HOST=0.0.0.0
+      - GOWA_API_URL=http://gowa:3000
+      - GOWA_BASIC_AUTH=${GOWA_BASIC_AUTH:-admin:change_me}
+      - GOWA_WEBHOOK_SECRET=${GOWA_WEBHOOK_SECRET:-}
+      - ADMIN_WA_NUMBER=${ADMIN_WA_NUMBER:-6281234567890}
+      - DEBOUNCE_MS=${DEBOUNCE_MS:-500}
+      - SQLITE_DB_PATH=/app/data/bot.db
+    volumes:
+      - ./bots/klinikcantiksehat/data:/app/data
+    networks:
+      bot-network:
+        aliases:
+          - bot
+          - klinik
+          - klinik-bot
+          - bot-klinikcantiksehat
+          - bot-business2
+          - bisnis2
+          - bisnis2-bot
+
+  # ============================================================
+  # 4. BOT 3: AERIS SKY HOMES - HOTEL & VILLA (Active on GOWA)
+  # ============================================================
+  bot-hotelvilla:
+    build:
+      context: ./bots/hotelvilla
+      dockerfile: Dockerfile
+    container_name: hotel-bot
+    restart: unless-stopped
+    depends_on:
+      - gowa
+    ports:
+      - "0.0.0.0:3003:3003"
+    env_file:
+      - ./bots/hotelvilla/.env
+    environment:
+      - PORT=3003
+      - HOST=0.0.0.0
+      - GOWA_API_URL=http://gowa:3000
+      - GOWA_DEVICE_ID=${GOWA_DEVICE_ID:-your-gowa-device-id}
+      - GOWA_BASIC_AUTH=${GOWA_BASIC_AUTH:-admin:change_me}
+      - GOWA_WEBHOOK_SECRET=${GOWA_WEBHOOK_SECRET:-}
+      - ADMIN_WA_NUMBER=${ADMIN_WA_NUMBER:-6281234567890}
+      - DEBOUNCE_MS=${DEBOUNCE_MS:-500}
+      - SQLITE_DB_PATH=/app/data/bot.db
+    volumes:
+      - ./bots/hotelvilla/data:/app/data
+    networks:
+      bot-network:
+        aliases:
+          - bot
+          - hotel
+          - hotel-bot
+          - bot-hotelvilla
+
+  # ============================================================
+  # 5. REVERSE PROXY & AUTOMATIC HTTPS (Caddy)
+  # ============================================================
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy-data:/data
+      - ./caddy-config:/config
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    driver: bridge
